@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>New F.L.A.M portal link</title><link rel="stylesheet" href="/style.css"></head><body>
+<main class="screen on show">
+<h1>New portal link</h1>
+<form class="box" id="f"><input type="password" id="key" placeholder="Your admin key" aria-label="Admin key" required><button>Create link</button></form>
+<input id="out" class="box" readonly aria-label="Portal link" hidden>
+<p id="msg" role="status"></p>
+</main>
+<script>
+f.onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch('/api/portal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'create', key: key.value }) });
+  const j = await r.json();
+  if (!r.ok) return msg.textContent = j.error;
+  out.hidden = false; out.value = location.origin + '/?room=' + j.room; out.select();
+  msg.textContent = 'Copy this link and send it to both people.';
+};
+</script>
+</body></html>

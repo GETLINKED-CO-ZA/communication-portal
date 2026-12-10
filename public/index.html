@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F.L.A.M Communication Portal</title><link rel="stylesheet" href="/style.css"></head><body>
+<main id="home" class="screen on show">
+  <img class="logo" src="/flam-logo.png" alt="LINK F.L.A.M" onerror="this.outerHTML='<h1>LINK F.L.A.M</h1>'">
+  <p class="tag">Communication Portal</p>
+  <div class="row" id="roles"><button class="role" data-role="seeker"><b>I am a Seeker</b><span>I am looking to hire talent for a project.</span><strong>Enter as Seeker</strong></button><button class="role" data-role="freelancer"><b>I am a Freelancer</b><span>I want to offer my services and get hired.</span><strong>Enter as Freelancer</strong></button></div>
+  <form id="login" class="box" hidden>
+    <label for="email">Password: your email address</label>
+    <input id="email" type="email" required autocomplete="email">
+    <small>The full chat, including this portal's details, will be emailed to this address.</small>
+    <button>Enter portal</button>
+  </form>
+  <p class="error" id="err" role="alert"></p>
+</main>
+<section id="chat" class="screen"><div class="app">
+  <header><img class="small" src="/flam-logo.png" alt="LINK F.L.A.M"><span id="status"></span></header>
+  <div id="log" aria-live="polite"></div>
+  <button id="float" hidden>Get the Professional's details</button>
+  <div id="panel"></div>
+  <form id="send"><input id="text" placeholder="Type a message" aria-label="Message" autocomplete="off"><button>Send</button></form>
+</div></section>
+<section id="bye" class="screen"><img class="logo" src="/flam-logo.png" alt="" onerror="this.remove()"><h1>Thank you for advancing your world</h1><p>A copy of your conversation has been emailed to you.</p></section>
+<script src="/app.js"></script>
+</body></html>
