@@ -91,8 +91,9 @@ export default async function handler(req, res) {
       try {
         const msgs = (await db('LRANGE', k + ':m', 0, -1)).map(JSON.parse);
         const names = { link: 'LINK', seeker: 'Seeker', freelancer: 'Freelancer' };
-        const html = '<h2>F.L.A.M project conversation</h2>' + msgs.map(m =>
-          `<p><b>${names[m.who]}</b> <small>${new Date(m.t).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' })}</small><br>${esc(m.text).replace(/\n/g, '<br>')}</p>`).join('') + '<p>Thank you for advancing your world.</p>';
+        const font = 'font-family:Figtree,Arial,sans-serif';
+        const rows = msgs.map(m => `<tr><td style="padding:0 24px 12px"><div style="background:${m.who === 'seeker' ? '#4a3a14' : '#2a2a2a'};border:1px solid ${m.who === 'link' ? '#e0a52a' : '#333333'};border-radius:14px;padding:14px 16px;color:#ffffff;font-size:15px;line-height:1.6"><b style="color:#e0a52a">${names[m.who]}</b> <span style="color:#aaaaaa;font-size:12px">${new Date(m.t).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' })}</span><br>${esc(m.text).replace(/\n/g, '<br>')}</div></td></tr>`).join('');
+        const html = `<body style="margin:0;background:#161616"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#161616"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;${font}"><tr><td align="center" style="padding:32px 24px 8px"><img src="https://${req.headers.host}/flam-logo.png" width="320" alt="LINK F.L.A.M" style="max-width:100%;height:auto;color:#e0a52a"></td></tr><tr><td align="center" style="padding:8px 24px 28px;color:#ffffff;font-size:22px;font-weight:bold">Your project conversation</td></tr>${rows}<tr><td align="center" style="padding:24px;color:#e0a52a;font-size:18px;font-weight:bold">Thank you for advancing your world</td></tr></table></td></tr></table></body>`;
         for (const to of new Set([h.seeker, h.freelancer, FOUNDER])) await sendMail(to, html);
         await db('HSET', k, 'done', 1);
       } catch (e) {
