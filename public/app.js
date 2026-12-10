@@ -19,19 +19,31 @@ function go(name) {
 function el(tag, props = {}) { return Object.assign(document.createElement(tag), props); }
 
 function form(title, fields, button, submit) {
+  const sheet = el('div', { className: 'sheet', hidden: true });
+  const opener = el('button', { textContent: title });
+  const back = el('button', { type: 'button', className: 'plain', textContent: 'Back to chat' });
   const f = el('form');
   f.style.display = 'contents';
-  f.append(el('b', { textContent: title }));
+  f.append(back, el('h2', { textContent: title }));
   const inputs = fields.map((x, i) => {
     const input = el(x.long ? 'textarea' : 'input', { id: 'f' + i, required: !x.optional, placeholder: x.hint || '' });
     if (x.label) f.append(el('label', { textContent: x.label, htmlFor: input.id }));
+    if (x.points) {
+      const list = el('ul');
+      list.append(...x.points.split(/\n+|(?<=[.!?;])\s+/).filter(p => p.trim()).map(p => el('li', { textContent: p.trim() })));
+      f.append(list);
+    }
     input.setAttribute('aria-label', x.label || x.hint);
     f.append(input);
     return input;
   });
   f.append(el('button', { textContent: button }));
   f.onsubmit = e => { e.preventDefault(); act(() => submit(inputs.map(i => i.value))); };
-  $('panel').append(f);
+  opener.onclick = () => sheet.hidden = false;
+  back.onclick = () => sheet.hidden = true;
+  sheet.append(f);
+  $('panel').append(opener);
+  document.querySelector('.app').append(sheet);
 }
 async function act(fn) {
   try { const s = await fn(); if (s) draw(s); } catch (e) { alert(e.message); }
@@ -55,16 +67,18 @@ function draw(s) {
   if (next === stage) return;
   stage = next;
   $('panel').replaceChildren();
+  document.querySelector('.sheet')?.remove();
   if (next === 'ask') {
     const fields = QUESTIONS.map(q => ({ label: q, long: true }));
     for (let n = 1; n <= 3; n++) fields.push({ hint: `Custom section ${n}: heading (optional)`, optional: true }, { hint: `Custom section ${n}: details`, optional: true, long: true });
-    form('Tell us about your project', fields, 'Send my answers', v => api('answers', {
+    form('Answer the project questions', fields, 'Send my answers', v => api('answers', {
       items: [...QUESTIONS.map((q, i) => ({ q, a: v[i] })), ...[4, 6, 8].map(i => ({ q: v[i], a: v[i + 1] }))]
     }));
   }
   if (next === 'reply') {
-    const qs = s.questions.map((x, i) => i === 3 ? 'Budget and your pricing: what will you charge, and what is included?' : 'Your response to: ' + x.q);
-    form('Respond to the Seeker', qs.map(label => ({ label, long: true })), 'Send my response', v => api('answers', { items: qs.map((q, i) => ({ q, a: v[i] })) }));
+    const asks = ['Can you do this for the Seeker?', 'Can you deliver this result? Explain how.', 'Can you meet this timing?', 'What will you charge, and what is included? The Seeker\u2019s budget:'];
+    const fields = s.questions.map((x, i) => ({ label: asks[i] || 'What is your answer for: ' + x.q, points: x.a, long: true }));
+    form('Answer Seeker', fields, 'Send my response', v => api('answers', { items: fields.map((x, i) => ({ q: x.label.replace(' The Seeker\u2019s budget:', ''), a: v[i] })) }));
   }
   if (next === 'details') form('Share your details', [{ label: 'Contact number for calls' }, { label: 'WhatsApp number' }, { label: 'Email address' }], 'Send my details', ([call, whatsapp, email]) => api('details', { call, whatsapp, email }));
   if (next === 'finish') {
@@ -95,7 +109,12 @@ $('login').onsubmit = async e => {
 $('send').onsubmit = e => {
   e.preventDefault();
   const text = $('text').value.trim();
-  if (text) act(async () => { const s = await api('say', { text }); $('text').value = ''; return s; });
+  if (text) act(async () => { const s = await api('say', { text }); $('text').value = ''; grow($('text')); return s; });
 };
 $('float').onclick = () => act(() => api('ask'));
 if (!room) { $('roles').hidden = true; $('err').textContent = 'Please open the portal using the link LINK sent you.'; }
+function grow(t) { t.style.height = 'auto'; if (t.value) t.style.height = t.scrollHeight + 2 + 'px'; }
+document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
+$('text').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('send').requestSubmit(); }
+};

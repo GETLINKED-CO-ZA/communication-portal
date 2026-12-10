@@ -46,3 +46,15 @@ header{border-bottom:1px solid #333}
 .tag{color:var(--flame);font-weight:600;margin:0}
 .logo{max-width:min(420px,85%)}
 #home{overflow-y:auto;justify-content:safe center}
+
+input,textarea{font-size:16px;line-height:1.5}
+textarea{resize:none;max-height:35dvh;overflow-y:auto}
+#send{align-items:flex-end}#send textarea{flex:1;min-width:0}
+.small{height:24px;max-width:60%}header{gap:10px;font-size:13px}
+.msg{line-height:1.5}
+.sheet{position:absolute;inset:0;z-index:5;overflow-y:auto;background:#161616;padding:20px;display:flex;flex-direction:column;gap:12px;line-height:1.5}
+.sheet>*{flex-shrink:0}
+.sheet label{font-weight:600;margin-top:14px}
+.sheet ul{margin:0;padding:12px 12px 12px 30px;background:#2a2a2a;border-left:3px solid var(--flame);border-radius:8px;overflow-wrap:anywhere}
+.sheet textarea{min-height:76px}
+.plain{background:none;color:var(--flame);align-self:flex-start;padding:4px 0}
